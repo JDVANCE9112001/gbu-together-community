@@ -1,0 +1,10 @@
+{
+  "name": "gbu-together-community",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GBU 同行 · 面向本科新生的校园信息与同伴互助社区原型（静态站点）",
+  "scripts": {
+    "check": "node tools/check.cjs",
+    "serve": "node tools/serve.cjs"
+  }
+}
