@@ -11,3 +11,6 @@ node_modules/
 preview/
 screenshots/
 .dsh-*
+
+# 内网部署导出
+release/

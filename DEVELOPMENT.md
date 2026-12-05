@@ -100,7 +100,11 @@ git push origin main
 index.html  content.js  community-store.js  community.js  community.css  mark.svg
 ```
 
-无需安装、无需 Node、无需数据库。
+无需安装、无需 Node、无需数据库。也可以直接用脚本导出（输出到 `release/gbu-together/`，已 gitignore）：
+
+```bash
+node tools/export.cjs
+```
 
 ---
 
