@@ -14,6 +14,9 @@ node tools/serve.cjs
 
 # 提交前检查（语法、引用、治理约束、数据结构、版本号提醒）
 node tools/check.cjs
+
+# 浏览器冒烟测试（需要 Node 22+，自动查找 Edge / Chrome）
+node tools/smoke.cjs
 ```
 
 用 `package.json` 里的脚本也可以：
@@ -21,6 +24,7 @@ node tools/check.cjs
 ```bash
 npm run serve
 npm run check
+npm run smoke
 ```
 
 ---
@@ -111,3 +115,22 @@ index.html  content.js  community-store.js  community.js  community.css  mark.sv
 5. 改动 JS/CSS 后是否忘记升 `?v=`。
 
 任一项失败会以非零状态退出，适合在提交前手动运行，也便于之后接入 CI。
+
+---
+
+## 浏览器冒烟测试
+
+`node tools/smoke.cjs`（Node 22+）会启动本地服务与 headless 浏览器，跑一遍真实用户路径：
+
+1. 首页标题、渲染、导航项、内容卡片、无横向溢出、本机存储可用；
+2. 发布一条内容 → 进入详情页显示「待审核」→ 审核队列出现 → 通过审核 → 待审清零；
+3. 390px 移动端无横向溢出、无控制台报错。
+
+浏览器自动查找 Edge / Chrome；找不到时跳过（退出码 0）。可用 `EDGE_PATH` 指定路径。
+
+---
+
+## 持续集成（CI）
+
+`.github/workflows/check.yml` 会在每次 push / PR 时运行 `node tools/check.cjs`。这是底线检查：语法、引用、治理约束、数据结构。浏览器冒烟测试依赖图形环境，暂不放进 CI，发布前在本机跑一次。
+
