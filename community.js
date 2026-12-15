@@ -142,14 +142,49 @@
           day: "numeric",
         });
   function shell() {
-    document.body.innerHTML = `<a class="skip" href="#main">跳到内容</a><aside class="sidebar"><a href="#home" class="brand"><span class="brand-mark"><img src="mark.svg" width="42" height="42" alt=""></span><span>GBU 同行<small>校园虽小，亦能遇见同频之人</small></span></a><nav aria-label="社区导航">${link("home", "<span>◉</span> 社区广场", "nav-item")}${D.navigationGroups
-      .map(
-        ({ id, label: groupLabel }) =>
-          `<p class="nav-label">${esc(groupLabel)}</p>${S.filter((s) => s[4] === id)
-            .map((s) => link(s[0], `<span>${s[3]}</span>${s[1]}`, "nav-item"))
-            .join("")}`,
-      )
-      .join("")}</nav><div class="sidebar-bottom">${link("saved", "<span>♧</span> 我的收藏", "nav-item")}${link("me", "<span>◌</span> 我的空间", "nav-item")}${link("moderation", "<span>▣</span> 审核流程演示", "nav-item")}<div class="local-note"><i></i> 本机体验版<small>审核仅为本机演示 · 无真实管理员权限</small></div></div></aside><div class="workspace"><header class="topbar"><button class="mobile-menu" data-action="menu" aria-label="展开导航" aria-expanded="false">☰</button><span id="crumb">社区广场</span><form id="search-form" role="search"><label class="sr-only" for="global-search">搜索社区内容、课程、老师</label><span>⌕</span><input id="global-search" type="search" placeholder="搜内容、课程、老师…" maxlength="100"><kbd>/</kbd></form>${button("join", "邀请码加入", "quiet")}${button("compose", "＋ 发布", "primary")}</header><div class="preview-strip">正在浏览功能体验版 <span>标注「示例」的内容为演示；投稿审核也只在此浏览器模拟。</span></div><main id="main" tabindex="-1"></main><footer>GBU 同行 · 学生发起的社区构想 <span>让经验留下，让相遇发生。</span></footer></div><dialog id="modal" aria-labelledby="modal-title"></dialog><div id="toast" role="status" hidden></div>`;
+    const navigationGroups = D.navigationGroups.map(({ id, label: groupLabel }) => {
+      const items = S.filter((item) => item[4] === id);
+      if (!items.length) return "";
+      return `<section class="menu-group">
+        <h2 class="nav-label">${esc(groupLabel)}</h2>
+        ${items.map(([route, name]) => link(route, esc(name), "nav-item")).join("")}
+      </section>`;
+    }).join("");
+    document.body.innerHTML = `
+      <a class="skip" href="#main">跳到内容</a>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a href="#home" class="brand">
+            <img class="brand-mark" src="mark.svg" width="38" height="38" alt="">
+            <span>GBU 同行</span>
+          </a>
+          <nav class="top-links" aria-label="常用板块">
+            ${["home", "guide", "courses"].map((id) => link(id, esc(label(id)), "nav-item")).join("")}
+          </nav>
+          <details class="site-menu">
+            <summary>全部板块 <span aria-hidden="true">⌄</span></summary>
+            <nav class="menu-panel" aria-label="全部板块">
+              <div class="menu-grid">${navigationGroups}</div>
+              <div class="menu-account">
+                ${["saved", "me", "moderation"].map((id) => link(id, esc(label(id)), "nav-item")).join("")}
+                ${button("join", "邀请码说明", "quiet")}
+              </div>
+            </nav>
+          </details>
+          <form id="search-form" role="search">
+            <label class="sr-only" for="global-search">搜索社区内容、课程、老师</label>
+            <span aria-hidden="true" class="search-icon"></span>
+            <input id="global-search" type="search" placeholder="搜索课程、帖子…" maxlength="100">
+            <kbd aria-hidden="true">/</kbd>
+          </form>
+          ${button("compose", "＋ 发布", "primary top-publish")}
+        </div>
+      </header>
+      <div class="preview-strip">本机体验版 · 发布、回复和收藏仅保存在当前浏览器</div>
+      <main id="main" tabindex="-1"></main>
+      <footer>GBU 同行 · 学生发起的社区构想 <span>让经验留下，让相遇发生。</span></footer>
+      <dialog id="modal" aria-labelledby="modal-title"></dialog>
+      <div id="toast" role="status" hidden></div>`;
   }
   function card(p, compact = false) {
     const st = store.get();
@@ -215,11 +250,24 @@
         ["exchange", "opinions", "courses", "partners", "papers"].includes(p.section),
       ),
     );
-    const highlights = D.homeHighlights
-      .map((item) => ({ ...item, icon: S.find((s) => s[0] === item.id)?.[3] || "↗" }))
-      .filter((item) => S.some((s) => s[0] === item.id));
-    const picks = (D.weeklyPicks || []).map((id) => posts().find((p) => p.id === id)).filter((p) => p && !["scores", "treehole"].includes(p.section)).slice(0, 3);
-    const weekly = `<section class="weekly-panel"><div class="vent-post-heading"><h2>本周精选</h2><small>编辑精选 · 定期回看</small></div>${picks.length ? picks.map((p) => card(p, true)).join("") : '<p class="muted">精选内容由社区维护者定期补充，不用虚构热度。</p>'}</section>`;
+    const highlights = D.homeHighlights.map(({ id, title: name, summary }) => {
+      const entry = S.find((item) => item[0] === id);
+      return entry ? link(
+        id,
+        `<span class="portal-icon ${esc(id)}" aria-hidden="true">${esc(entry[3])}</span>
+        <span aria-hidden="true" class="portal-arrow">↗</span>
+        <span class="portal-copy"><b>${esc(name)}</b><small>${esc(summary)}</small></span>`,
+        "portal",
+      ) : "";
+    }).join("");
+    const picks = (D.weeklyPicks || [])
+      .map((id) => posts().find((p) => p.id === id))
+      .filter((p) => p && !["scores", "treehole"].includes(p.section))
+      .slice(0, 3);
+    const weekly = picks.length ? `<section class="weekly-panel">
+      <div class="vent-post-heading"><h2>本周精选</h2></div>
+      ${picks.map((p) => card(p, true)).join("")}
+    </section>` : "";
     const spaces = D.navigationGroups
       .map((group) => {
         const items = S.filter((item) => item[4] === group.id);
@@ -229,15 +277,21 @@
           .join("")}</div></section>`;
       })
       .join("");
-    return `${title("YOUR EVERYDAY CAMPUS", "今天，想在校园里遇见什么？", "不用很会社交。从一个问题、一篇笔记，或一次同行开始。")}${weekly}<div class="portal-grid">${highlights
-      .map(({ id, icon, title: name, summary }) =>
-        link(
-          id,
-          `<span class="portal-icon ${esc(id)}">${esc(icon)}</span><span><b>${esc(name)}</b><small>${esc(summary)}</small></span><span>↗</span>`,
-          "portal",
-        ),
-      )
-      .join("")}</div><section class="space-directory"><div class="space-directory-heading"><div><p class="eyebrow">COMMUNITY MAP</p><h2>校园里的${S.length}个小空间</h2></div><p>想认识人、找学习方法，或分享一个想法，都能从这里开始。</p></div>${spaces}</section><div class="home-layout"><div class="feed"><div class="feed-heading"><h2>社区正在发生</h2>${sortControl()}</div>${chips(["全部", "校园交流", "找搭子", "课程经验", "卷子锐评", "百家争鸣"])}<button class="quick-compose" data-action="compose"><span class="avatar">＋</span><span>分享一个想法，或发出一个小邀请…</span><b>写点什么 ↗</b></button><div class="feed-list">${list.length ? list.map((p) => card(p)).join("") : empty("这里还很安静", "试试其他分类，或者写下第一条内容。")}</div></div>${rail()}</div>`;
+    return `<section class="home-hero" aria-labelledby="home-title">
+      <div class="hero-copy">
+        <h1 id="home-title">在湾大，<span>找到你的同行者。</span></h1>
+        <p>查课程经验、熟悉校园生活，或者约一位同学一起去做想做的事。</p>
+        <div class="hero-actions">
+          ${link("guide", "查看新生指南 <span aria-hidden='true'>↗</span>", "primary")}
+          ${link("exchange", "逛逛校园交流", "secondary")}
+        </div>
+      </div>
+      <nav class="portal-grid" aria-label="校园服务">${highlights}</nav>
+    </section>${weekly}
+    <section class="space-directory" aria-labelledby="space-title">
+      <div class="space-directory-heading"><h2 id="space-title">探索校园板块</h2></div>
+      ${spaces}
+    </section><div class="home-layout"><div class="feed"><div class="feed-heading"><h2>社区正在发生</h2>${sortControl()}</div>${chips(["全部", "校园交流", "找搭子", "课程经验", "卷子锐评", "百家争鸣"])}<button class="quick-compose" data-action="compose"><span class="avatar">＋</span><span>分享一个想法，或发出一个小邀请…</span><b>写点什么 ↗</b></button><div class="feed-list">${list.length ? list.map((p) => card(p)).join("") : empty("这里还很安静", "试试其他分类，或者写下第一条内容。")}</div></div>${rail()}</div>`;
   }
   function listing(id) {
     const meta = S.find((s) => s[0] === id),
@@ -518,7 +572,6 @@
     section = path[0];
     if (section === "scores" && previousSection !== "scores") filter = "考后感受";
     if (section === "search") query = path.slice(1).join("/");
-    $("#crumb").textContent = section === "read" ? "内容详情" : label(section);
     $("#global-search").value = query;
     document.querySelectorAll(".nav-item").forEach((a) => {
       const active = a.hash === "#" + section;
@@ -720,16 +773,13 @@
       $("#main").focus();
       return;
     }
+    const menu = $(".site-menu");
+    if (menu.open && (!menu.contains(e.target) || e.target.closest(".menu-panel :is(a, button)"))) {
+      menu.open = false;
+    }
     const a = e.target.closest("[data-action]");
     if (!a) return;
     const { action, id, value } = a.dataset;
-    if (action === "menu") {
-      document.body.classList.toggle("menu-open");
-      a.setAttribute(
-        "aria-expanded",
-        document.body.classList.contains("menu-open"),
-      );
-    }
     if (action === "filter") {
       filter = value;
       render();
@@ -1028,9 +1078,10 @@
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      document.body.classList.remove("menu-open");
-      $(".mobile-menu").setAttribute("aria-expanded", "false");
+    const menu = $(".site-menu");
+    if (e.key === "Escape" && menu.open && !$("#modal").open) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
     }
     if (
       e.key === "/" &&
@@ -1048,8 +1099,7 @@
     query = "";
     sort = "推荐";
     render();
-    document.body.classList.remove("menu-open");
-    $(".mobile-menu").setAttribute("aria-expanded", "false");
+    $(".site-menu").open = false;
     window.scrollTo(0, 0);
     $("#main").focus({ preventScroll: true });
   });

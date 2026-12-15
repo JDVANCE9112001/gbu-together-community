@@ -24,12 +24,10 @@ window.GBU_CONTENT = {
     { id: "life", label: "兴趣与表达", description: "生活分享、主题交流与自由表达" }
   ],
   homeHighlights: [
-    { id: "help", title: "需要帮忙？", summary: "课程 · 校园生活 · 新生适应" },
-    { id: "partners", title: "找个搭子", summary: "约饭 · 运动 · 两人同行" },
-    { id: "courses", title: "少走点弯路", summary: "课程方法 · 笔记 · 复习" },
-    { id: "treehole", title: "找个地方说说", summary: "匿名倾诉 · 温和回应" },
-    { id: "papers", title: "卷子锐评", summary: "难度 · 时间 · 课程覆盖" },
-    { id: "opinions", title: "把想法写下来", summary: "网名表达 · 校园观察" }
+    { id: "guide", title: "新生指南", summary: "熟悉校园与大学生活" },
+    { id: "courses", title: "课程经验", summary: "选课、笔记与复习" },
+    { id: "partners", title: "找搭子", summary: "约饭、运动、一起学习" },
+    { id: "help", title: "校园求助", summary: "把问题交给社区" }
   ],
   weeklyPicks: [],
   scoreTopics: ["考后感受", "对答案", "估分区间"],
