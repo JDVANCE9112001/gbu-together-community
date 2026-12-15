@@ -31,6 +31,17 @@
     "\n\n“以后有空一起吃饭”是一句友善的话，“周四下课一起去吃午饭吗”则给了对方一个容易回答的邀请。\n\n刚认识时，不一定要聊很多私人经历。分享今天遇到的一件小事，交换一个有趣的网站，或者安静地走一段路，都可以是关系的开始。\n\n邀请可以被拒绝，相处也可以慢慢来。我们需要的，或许只是更多自然遇见彼此的机会。",
   ];
   const examples = [
+    ...(D.editorials || []).map((post) => ({
+      ...post,
+      sample: true,
+      intro: post.body,
+      body: [
+        post.body,
+        ...post.blocks.map(({ title, text, items, template }) =>
+          [title, text, ...(items || []), template].filter(Boolean).join("\n"),
+        ),
+      ].join("\n\n"),
+    })),
     ...D.posts.map((p) => ({
       ...p,
       id: "post-" + p.id,
@@ -244,6 +255,25 @@
         "",
       )}</section><section class="panel community-note"><span class="eyebrow">一起来写这所大学</span><h3>给文学社，留一张桌子。</h3><p>随笔、诗歌、校园观察，都可以有自己的栏目。共建入口已留好，等待未来的合作。</p>${link("opinions", "去百家争鸣看看 →")}</section></aside>`;
   }
+  function editorialFeature(post) {
+    const route = "read/" + post.id;
+    return `<article class="editorial-feature">
+      <div class="editorial-summary">
+        <p class="editorial-kicker">精选示范 · 学习工具箱</p>
+        <h3>${link(route, esc(post.title))}</h3>
+        <p>${esc(post.summary)}</p>
+        <div class="tags">${tags(post.tags)}</div>
+        <p class="editorial-meta">${esc(post.readingTime)} · 编辑示范</p>
+        ${link(route, "打开指南与问题卡 <span aria-hidden='true'>↗</span>", "primary")}
+      </div>
+      <aside class="editorial-takeaway" aria-label="学习指南要点">
+        <p>读完，带走什么？</p>
+        <strong>找到能继续的下一步</strong>
+        <p>${esc(post.takeaway)}</p>
+        <ol>${post.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
+      </aside>
+    </article>`;
+  }
   function home() {
     const list = filtered(
       posts().filter((p) =>
@@ -260,13 +290,17 @@
         "portal",
       ) : "";
     }).join("");
+    const availablePosts = posts();
     const picks = (D.weeklyPicks || [])
-      .map((id) => posts().find((p) => p.id === id))
+      .map((id) => availablePosts.find((p) => p.id === id))
       .filter((p) => p && !["scores", "treehole"].includes(p.section))
       .slice(0, 3);
-    const weekly = picks.length ? `<section class="weekly-panel">
-      <div class="vent-post-heading"><h2>本周精选</h2></div>
-      ${picks.map((p) => card(p, true)).join("")}
+    const weekly = picks.length ? `<section class="weekly-panel" aria-labelledby="weekly-title">
+      <header class="weekly-heading">
+        <h2 id="weekly-title">本周精选</h2>
+        <p>编辑精选 · 定期回看</p>
+      </header>
+      <div class="weekly-picks">${picks.map((p) => p.sample && Array.isArray(p.blocks) ? editorialFeature(p) : card(p, true)).join("")}</div>
     </section>` : "";
     const spaces = D.navigationGroups
       .map((group) => {
@@ -435,6 +469,17 @@
       : '<div class="vent-empty">公屏还没亮起来。发一句短吐槽，让它滚动起来。</div>';
     return `${title("LET IT OUT, KEEP IT KIND", "吐槽大会", "可以短短说一句，也可以认真写成一条帖子。尽量吐槽事情，不点名挂人。", button("compose", "＋ 发一条吐槽", "primary", 'data-section="vents"'))}<section class="vent-stage"><div class="vent-stage-head"><span class="live-dot"></span><b>近期公屏</b><small>近 7 天 · 最多 12 条 · 本机内容</small></div>${belt}<p>短句只在公屏滚动展示 7 天，之后仍保留在下方帖子区。匿名是页面展示方式；未来真实社区仍需明确平台运营者和管理员的可见范围。</p></section><div class="vent-post-heading"><h2>帖子 / 分条发言</h2><small>${items.length} 条本机内容</small></div><div class="reading-feed">${items.length ? items.map((p) => card(p)).join("") : empty("把第一句留在这里", "发公屏短句，或写一条完整吐槽。")}</div>`;
   }
+  function editorialBody(post) {
+    return `<div class="editorial-intro">
+      ${esc(post.intro).split("\n").map((paragraph) => `<p>${paragraph}</p>`).join("")}
+    </div>
+    ${post.blocks.map(({ title, text, items, template }) => `<section class="editorial-section">
+      <h2>${esc(title)}</h2>
+      ${text ? `<p>${esc(text)}</p>` : ""}
+      ${items?.length ? `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
+      ${template ? `<pre class="editorial-template">${esc(template)}</pre>` : ""}
+    </section>`).join("")}`;
+  }
   function read(id) {
     const p = posts().find((x) => x.id === id) || store.get().posts.find((x) => x.id === id);
     if (!p) return missing();
@@ -443,7 +488,7 @@
     const st = store.get(),
       replies = (st.replies[id] || []).filter((r) => reviewStatus(r) === "approved"),
       pendingReplies = (st.replies[id] || []).filter((r) => reviewStatus(r) === "pending").length;
-    return `<div class="article-wrap ${esc(p.section)}">${link(p.boardId ? "boards/" + p.boardId : p.section, "← 返回" + label(p.section), "back")}<article class="article"><div class="article-kicker">${label(p.section)} <span class="sample">${stamp(p)}</span></div><h1>${esc(p.title)}</h1><div class="article-author"><span class="avatar">${esc((p.author || "同")[0])}</span>${esc(p.author || "同行者")}<span>${p.anonymous ? "匿名表达" : "网名表达"}</span></div><div class="tags">${tags(p.tags)}</div><div class="prose">${esc(
+    return `<div class="article-wrap ${esc(p.section)}">${link(p.boardId ? "boards/" + p.boardId : p.section, "← 返回" + label(p.section), "back")}<article class="article"><div class="article-kicker">${label(p.section)} <span class="sample">${stamp(p)}</span></div><h1>${esc(p.title)}</h1><div class="article-author"><span class="avatar">${esc((p.author || "同")[0])}</span>${esc(p.author || "同行者")}<span>${p.anonymous ? "匿名表达" : "网名表达"}</span></div><div class="tags">${tags(p.tags)}</div><div class="prose">${p.sample && Array.isArray(p.blocks) ? editorialBody(p) : esc(
       p.body,
     )
       .split("\n")
