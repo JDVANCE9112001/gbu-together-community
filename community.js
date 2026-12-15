@@ -295,13 +295,16 @@
       .map((id) => availablePosts.find((p) => p.id === id))
       .filter((p) => p && !["scores", "treehole"].includes(p.section))
       .slice(0, 3);
-    const weekly = picks.length ? `<section class="weekly-panel" aria-labelledby="weekly-title">
+    const weeklyCards = picks.length
+      ? picks.map((p) => p.sample && Array.isArray(p.blocks) ? editorialFeature(p) : card(p, true)).join("")
+      : '<p class="muted">编辑精选会在这里定期更新。</p>';
+    const weekly = `<section class="weekly-panel" aria-labelledby="weekly-title">
       <header class="weekly-heading">
         <h2 id="weekly-title">本周精选</h2>
         <p>编辑精选 · 定期回看</p>
       </header>
-      <div class="weekly-picks">${picks.map((p) => p.sample && Array.isArray(p.blocks) ? editorialFeature(p) : card(p, true)).join("")}</div>
-    </section>` : "";
+      <div class="weekly-picks">${weeklyCards}</div>
+    </section>`;
     const spaces = D.navigationGroups
       .map((group) => {
         const items = S.filter((item) => item[4] === group.id);

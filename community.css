@@ -2105,10 +2105,16 @@ footer {
 }
 .weekly-picks {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 12px;
   min-width: 0;
 }
+.weekly-picks > .muted {
+  grid-column: 1 / -1;
+  margin: 0;
+}
 .editorial-feature {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: clamp(16px, 2.2vw, 28px);
