@@ -159,6 +159,68 @@ async function main() {
     check("无横向溢出", (await evaluate("document.documentElement.scrollWidth <= innerWidth + 1")) === true);
     check("本机存储可用", (await evaluate("window.CommunityStore ? window.CommunityStore.available : false")) === true);
 
+    console.log("\n路由与分区");
+    const sectionReport = await evaluate(`(() => {
+      const ids = window.GBU_CONTENT.navigation.map((n) => n.id).filter((id) => id !== "home");
+      const bad = [];
+      for (const id of ids) {
+        location.hash = "#" + id;
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        const main = document.querySelector("#main");
+        if (!main || main.dataset.section !== id) bad.push(id + ":section");
+        else if ((main.textContent || "").trim().length < 20) bad.push(id + ":empty");
+      }
+      location.hash = "#home";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+      return { total: ids.length, bad };
+    })()`);
+    check(
+      "全部板块可渲染",
+      sectionReport.bad.length === 0,
+      sectionReport.total + " 个板块" + (sectionReport.bad.length ? "，异常：" + sectionReport.bad.join(", ") : ""),
+    );
+
+    const routeBad = await evaluate(`(() => {
+      const cases = [["read/post-1", "read"], ["boards/b1", "boards"], ["teachers/cai-zhiqiang", "teachers"]];
+      const bad = [];
+      for (const [hash, section] of cases) {
+        location.hash = "#" + hash;
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        const main = document.querySelector("#main");
+        if (!main || main.dataset.section !== section) bad.push(hash);
+        else if ((main.textContent || "").trim().length < 20) bad.push(hash + ":empty");
+      }
+      location.hash = "#home";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+      return bad;
+    })()`);
+    check("详情 / 主题吧 / 师资路由", routeBad.length === 0, routeBad.join(", "));
+
+    console.log("\n首页本周精选（维护者配置精选时）");
+    await evaluate(`(() => {
+      window.GBU_CONTENT.weeklyPicks = ["post-1", "post-3", "buddy-0"];
+      location.hash = "#home";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+      return true;
+    })()`);
+    await sleep(500);
+    const weekly = await evaluate(`(() => {
+      const cards = [...document.querySelectorAll(".weekly-panel .weekly-picks .feed-card")];
+      if (!cards.length) return { cards: 0 };
+      const tops = cards.map((c) => Math.round(c.getBoundingClientRect().top));
+      const widths = cards.map((c) => Math.round(c.getBoundingClientRect().width));
+      return {
+        cards: cards.length,
+        sameRow: new Set(tops).size === 1,
+        minWidth: Math.min(...widths),
+        overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      };
+    })()`);
+    check("精选显示 3 张卡片", weekly.cards === 3, String(weekly.cards));
+    check("精选卡片在同一行", weekly.sameRow === true);
+    check("精选卡片宽度合理（≥200px）", (weekly.minWidth || 0) >= 200, (weekly.minWidth || 0) + "px");
+    check("精选区域无横向溢出", weekly.overflow === false);
+
     console.log("\n发布 → 待审 → 审核通过");
     await evaluate(`document.querySelector('button[data-action="compose"]').click()`);
     await sleep(300);

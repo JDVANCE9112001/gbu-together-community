@@ -219,7 +219,10 @@
       .map((item) => ({ ...item, icon: S.find((s) => s[0] === item.id)?.[3] || "↗" }))
       .filter((item) => S.some((s) => s[0] === item.id));
     const picks = (D.weeklyPicks || []).map((id) => posts().find((p) => p.id === id)).filter((p) => p && !["scores", "treehole"].includes(p.section)).slice(0, 3);
-    const weekly = `<section class="weekly-panel"><div class="vent-post-heading"><h2>本周精选</h2><small>编辑精选 · 定期回看</small></div>${picks.length ? picks.map((p) => card(p, true)).join("") : '<p class="muted">精选内容由社区维护者定期补充，不用虚构热度。</p>'}</section>`;
+    const weeklyBody = picks.length
+      ? picks.map((p) => card(p, true)).join("")
+      : '<p class="muted">精选内容由社区维护者定期补充，不用虚构热度。</p>';
+    const weekly = `<section class="weekly-panel"><div class="vent-post-heading weekly-heading"><h2>本周精选</h2><small>编辑精选 · 定期回看</small></div><div class="weekly-picks">${weeklyBody}</div></section>`;
     const spaces = D.navigationGroups
       .map((group) => {
         const items = S.filter((item) => item[4] === group.id);
