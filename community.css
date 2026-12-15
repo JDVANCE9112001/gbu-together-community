@@ -2048,6 +2048,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .weekly-panel .weekly-picks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .weekly-panel .weekly-picks > .muted { grid-column:1 / -1; margin:0; }
 .weekly-panel .vent-post-heading h2 { color:#12356f; font-size:21px; }
+.editorial-feature { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:28px; padding:28px; background:#f4f7fb; border:1px solid #c8d5e7; }
+.editorial-kicker { color:#8f3909; font-size:12px; font-weight:750; letter-spacing:.12em; }
+.editorial-feature h3 { font-size:clamp(23px,2.3vw,32px); line-height:1.45; margin:12px 0; color:#12356f; }
+.editorial-feature p { color:#455b77; line-height:1.85; }
+.editorial-meta { font-size:11px; color:#596b83; margin:16px 0; }
+.editorial-takeaway { background:#12356f; color:#fff; padding:24px; border-top:5px solid #f47721; }
+.editorial-takeaway > span { font-size:12px; color:#ffca9e; }
+.editorial-takeaway strong { display:block; font-size:21px; line-height:1.6; margin:16px 0; }
+.editorial-takeaway p { color:#e0e9f5; font-size:13px; }
+.editorial-takeaway ol { padding-left:22px; line-height:2; font-size:13px; }
+.editorial-intro { background:#edf2fa; border-left:4px solid #f47721; padding:20px 24px; }
+.editorial-intro small { display:block; color:#455b77; line-height:1.8; }
+.prose .editorial-section { padding:24px 0; border-bottom:1px solid #d5dfeb; }
+.prose .editorial-section h2 { color:#12356f; font-size:21px; line-height:1.5; }
+.editorial-section ul { padding-left:24px; }
+.editorial-section li { margin-bottom:12px; }
+.editorial-template { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:14px; line-height:2; padding:22px; background:#fff7ed; border:1px dashed #c3844e; user-select:text; }
+@media(max-width:1000px) { .editorial-feature { grid-template-columns:1fr; padding:20px; gap:18px; } }
+@media(max-width:600px) { .editorial-feature { padding:16px; } .editorial-template,.editorial-intro { padding:16px; } }
 .quick-reactions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .quick-reactions button { padding:7px 11px; border:2px solid #bdc9da; border-radius:2px; background:#fff; }
 .quick-reactions button.selected { border-color:var(--orange); color:#12356f; }

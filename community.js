@@ -31,6 +31,7 @@
     "\n\n“以后有空一起吃饭”是一句友善的话，“周四下课一起去吃午饭吗”则给了对方一个容易回答的邀请。\n\n刚认识时，不一定要聊很多私人经历。分享今天遇到的一件小事，交换一个有趣的网站，或者安静地走一段路，都可以是关系的开始。\n\n邀请可以被拒绝，相处也可以慢慢来。我们需要的，或许只是更多自然遇见彼此的机会。",
   ];
   const examples = [
+    ...(D.editorials || []).map((p) => ({ ...p, sample: true, body: [p.body, ...p.blocks.map((b) => [b.title, b.text, ...(b.items || []), b.template].filter(Boolean).join("\n"))].join("\n\n") })),
     ...D.posts.map((p) => ({
       ...p,
       id: "post-" + p.id,
@@ -220,7 +221,7 @@
       .filter((item) => S.some((s) => s[0] === item.id));
     const picks = (D.weeklyPicks || []).map((id) => posts().find((p) => p.id === id)).filter((p) => p && !["scores", "treehole"].includes(p.section)).slice(0, 3);
     const weeklyBody = picks.length
-      ? picks.map((p) => card(p, true)).join("")
+      ? picks.map((p) => p.blocks ? `<article class="editorial-feature"><div><span class="editorial-kicker">精选示范 · 学习工具箱</span><h3>${link("read/" + p.id, esc(p.title))}</h3><p>${esc(p.summary)}</p><div class="tags">${tags(p.tags)}</div><div class="editorial-meta">${esc(p.readingTime)} · 编辑制作 · 非真实学生投稿</div>${link("read/" + p.id, "打开指南与问题卡 ↗", "primary")}</div><aside class="editorial-takeaway"><span>读完，带走什么？</span><strong>不是更多笔记，<br>是一个能继续的下一步。</strong><p>${esc(p.takeaway)}</p><ol><li>定位卡点</li><li>独立重试</li><li>带着问题求助</li></ol></aside></article>` : card(p, true)).join("")
       : '<p class="muted">精选内容由社区维护者定期补充，不用虚构热度。</p>';
     const weekly = `<section class="weekly-panel"><div class="vent-post-heading weekly-heading"><h2>本周精选</h2><small>编辑精选 · 定期回看</small></div><div class="weekly-picks">${weeklyBody}</div></section>`;
     const spaces = D.navigationGroups
@@ -384,6 +385,9 @@
       : '<div class="vent-empty">公屏还没亮起来。发一句短吐槽，让它滚动起来。</div>';
     return `${title("LET IT OUT, KEEP IT KIND", "吐槽大会", "可以短短说一句，也可以认真写成一条帖子。尽量吐槽事情，不点名挂人。", button("compose", "＋ 发一条吐槽", "primary", 'data-section="vents"'))}<section class="vent-stage"><div class="vent-stage-head"><span class="live-dot"></span><b>近期公屏</b><small>近 7 天 · 最多 12 条 · 本机内容</small></div>${belt}<p>短句只在公屏滚动展示 7 天，之后仍保留在下方帖子区。匿名是页面展示方式；未来真实社区仍需明确平台运营者和管理员的可见范围。</p></section><div class="vent-post-heading"><h2>帖子 / 分条发言</h2><small>${items.length} 条本机内容</small></div><div class="reading-feed">${items.length ? items.map((p) => card(p)).join("") : empty("把第一句留在这里", "发公屏短句，或写一条完整吐槽。")}</div>`;
   }
+  function editorialBody(p) {
+    return `<div class="editorial-intro"><p>${esc(p.summary)}</p><small>${esc(p.readingTime)} · 编辑示范 · 通用学习建议，课程要求以教师说明为准</small></div>${p.blocks.map((b) => `<section class="editorial-section"><h2>${esc(b.title)}</h2>${b.text ? `<p>${esc(b.text)}</p>` : ""}${b.items ? `<ul>${b.items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}${b.template ? `<pre class="editorial-template">${esc(b.template)}</pre>` : ""}</section>`).join("")}`;
+  }
   function read(id) {
     const p = posts().find((x) => x.id === id) || store.get().posts.find((x) => x.id === id);
     if (!p) return missing();
@@ -392,7 +396,7 @@
     const st = store.get(),
       replies = (st.replies[id] || []).filter((r) => reviewStatus(r) === "approved"),
       pendingReplies = (st.replies[id] || []).filter((r) => reviewStatus(r) === "pending").length;
-    return `<div class="article-wrap ${esc(p.section)}">${link(p.boardId ? "boards/" + p.boardId : p.section, "← 返回" + label(p.section), "back")}<article class="article"><div class="article-kicker">${label(p.section)} <span class="sample">${stamp(p)}</span></div><h1>${esc(p.title)}</h1><div class="article-author"><span class="avatar">${esc((p.author || "同")[0])}</span>${esc(p.author || "同行者")}<span>${p.anonymous ? "匿名表达" : "网名表达"}</span></div><div class="tags">${tags(p.tags)}</div><div class="prose">${esc(
+    return `<div class="article-wrap ${esc(p.section)}">${link(p.boardId ? "boards/" + p.boardId : p.section, "← 返回" + label(p.section), "back")}<article class="article"><div class="article-kicker">${label(p.section)} <span class="sample">${stamp(p)}</span></div><h1>${esc(p.title)}</h1><div class="article-author"><span class="avatar">${esc((p.author || "同")[0])}</span>${esc(p.author || "同行者")}<span>${p.anonymous ? "匿名表达" : "网名表达"}</span></div><div class="tags">${tags(p.tags)}</div><div class="prose">${p.blocks ? editorialBody(p) : esc(
       p.body,
     )
       .split("\n")

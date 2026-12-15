@@ -159,6 +159,17 @@ async function main() {
     check("无横向溢出", (await evaluate("document.documentElement.scrollWidth <= innerWidth + 1")) === true);
     check("本机存储可用", (await evaluate("window.CommunityStore ? window.CommunityStore.available : false")) === true);
 
+    console.log("\n精品示范内容");
+    check("首页展示精品入口", await evaluate("!!document.querySelector('.editorial-feature a[href=\"#read/editorial-study-reset\"]')"));
+    await navigate("read/editorial-study-reset");
+    check("精品正文包含五个章节", await evaluate("document.querySelectorAll('.editorial-section').length === 5"));
+    check("问题卡与求助模板齐全", await evaluate("document.querySelectorAll('.editorial-template').length === 2"));
+    check("精品文章可收藏", await evaluate(`(() => { document.querySelector('.article-tools [data-action="save"]').click(); return window.CommunityStore.get().saved.includes('editorial-study-reset'); })()`));
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, S);
+    check("精品正文手机无横向溢出", await evaluate("document.documentElement.scrollWidth <= innerWidth + 1"));
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false }, S);
+    await navigate();
+
     console.log("\n路由与分区");
     const sectionReport = await evaluate(`(() => {
       const ids = window.GBU_CONTENT.navigation.map((n) => n.id).filter((id) => id !== "home");
