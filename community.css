@@ -2259,3 +2259,95 @@ footer {
 .moderation-history p { padding:10px 0; border-bottom:2px solid var(--line); overflow-wrap:anywhere; }
 .moderation-history p span { color:var(--quantum); font-weight:750; }
 .moderation-history p small { margin-left:8px; color:var(--muted); }
+
+/* ---- 练习资源（样板间） ---- */
+.resource-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0 0 22px;
+}
+.resource-intro > div {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.resource-intro b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--quantum);
+  font-size: 1.02rem;
+}
+.resource-intro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .92rem;
+  line-height: 1.7;
+}
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+.resource-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.resource-card h2 {
+  margin: 0;
+  color: var(--quantum);
+  font-size: 1.16rem;
+  line-height: 1.45;
+}
+.resource-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .92rem;
+  line-height: 1.7;
+}
+.resource-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: .82rem;
+}
+.resource-meta span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f3f7fd;
+}
+.resource-source {
+  color: #7a8ea8;
+  font-size: .8rem;
+  line-height: 1.6;
+}
+.resource-card .primary {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.resource-note {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.7;
+}
+@media (max-width: 860px) {
+  .resource-grid,
+  .resource-intro {
+    grid-template-columns: 1fr;
+  }
+}

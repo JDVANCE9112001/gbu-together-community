@@ -170,7 +170,7 @@
             <span>GBU 同行</span>
           </a>
           <nav class="top-links" aria-label="常用板块">
-            ${["home", "guide", "courses"].map((id) => link(id, esc(label(id)), "nav-item")).join("")}
+            ${["home", "guide", "courses", "resources"].map((id) => link(id, esc(label(id)), "nav-item")).join("")}
           </nav>
           <details class="site-menu">
             <summary>全部板块 <span aria-hidden="true">⌄</span></summary>
@@ -438,6 +438,24 @@
   function guide() {
     return `${title("A FIELD GUIDE, WRITTEN TOGETHER", "大学生活，没有唯一标准答案。", "把有帮助的方法留在这里，下一位新生就能少摸索一点。")}<div class="guide-grid">${D.guides.map((g, i) => link("read/guide-" + i, `<span class="chapter">0${i + 1}</span><span class="eyebrow">${esc(g.type)}</span><h2>${esc(g.title)}</h2><p>${esc(g.text)}</p><span>打开指南 →</span>`, "guide-card")).join("")}</div><div class="tip-line">指南是同学经验的整理；课程、住宿和校园安排以当年的学校通知为准。</div>`;
   }
+  function resources() {
+    const items = (D.resources || []).filter((r) => r && r.file);
+    return `${title("PRACTICE LIBRARY", "练习资源：把“对不上”的练习，变成自己人的资料", "湾大课程专属的讲义、例题、习题和知识点表；不是泛网盘，而是按课程与章节整理、能对上课堂进度的资料库。")}
+      <section class="resource-intro">
+        <div><b>为什么单开这一栏？</b><p>新型研究型大学的课程节奏和练习需求，和传统高校、通用练习册并不完全匹配。通用资料常常“对不上”课堂进度、题型和难度，所以这里先收自己人整理的版本。</p></div>
+        <div><b>样板间怎么用？</b><p>每份资源先放前几页与关键页，并标出完整页数、整理依据和节选范围；完整版、同学推荐与审核流程在正式版继续完善。</p></div>
+      </section>
+      <div class="resource-grid">${items.map((r) => `<article class="resource-card">
+        <div class="resource-top"><span class="eyebrow">${esc(r.course)} · ${esc(r.category)}</span><span class="sample">样板间${r.samplePages < r.pages ? "节选" : ""}</span></div>
+        <h2>${esc(r.title)}</h2>
+        <p>${esc(r.summary)}</p>
+        <div class="tags">${tags(r.tags || [])}</div>
+        <div class="resource-meta"><span>完整 ${r.pages} 页</span><span>本页 ${r.samplePages} 页</span><span>${esc(r.size)}</span></div>
+        <div class="resource-source">整理依据：${esc(r.source || "")}</div>
+        <a class="primary" href="${esc(r.file)}" target="_blank" rel="noopener noreferrer">打开${r.samplePages < r.pages ? "节选" : " PDF"} ↗</a>
+      </article>`).join("")}</div>
+      <p class="resource-note">样板间材料仅供课程学习交流，版权归原课程与整理者；公开转载或进一步使用请先取得授权。正式版将补充上传者授权、审核、纠错与版本更新流程。</p>`;
+  }
   function life() {
     const cats = D.lifeCategories,
       rs = store
@@ -641,6 +659,8 @@
                 ? teachers(path[1])
                 : section === "guide"
                   ? guide()
+                  : section === "resources"
+                    ? resources()
                   : section === "vents"
                     ? vents()
                     : section === "life"

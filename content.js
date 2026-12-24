@@ -7,6 +7,7 @@ window.GBU_CONTENT = {
     { id: "partners", label: "找搭子", short: "找搭子", description: "按目标、兴趣和相处节奏，发起两人或小组计划。", group: "social", icon: "↗" },
     { id: "roommates", label: "室友匹配", short: "室友匹配", description: "新生可先了解彼此的作息与住宿习惯。", group: "social", icon: "⌂" },
     { id: "courses", label: "课程经验", short: "课程经验", description: "选课体验、学习方法、笔记与复习建议。", group: "learn", icon: "▤" },
+    { id: "resources", label: "练习资源", short: "练习资源", description: "湾大课程专属的讲义、例题、习题和知识点表，按课程与章节整理。", group: "learn", icon: "▣" },
     { id: "scores", label: "考后交流", short: "考后交流", description: "考后心情、解题思路与估分讨论，由你选择进入。", group: "learn", icon: "◌" },
     { id: "papers", label: "卷子锐评", short: "卷子锐评", description: "聊题目难度、时间分配与课程覆盖，不晒个人答卷。", group: "learn", icon: "✎" },
     { id: "teachers", label: "师资导航", short: "师资导航", description: "认识老师，从具体课程体验开始。", group: "learn", icon: "◈" },
@@ -128,6 +129,64 @@ window.GBU_CONTENT = {
     { title: "怎么找到适合自己的学习节奏？", type: "学习与选课", text: "试着记录一周里听课、复习和休息的实际时间，再做小幅调整。别人的高效方法可以借鉴，不必整套照搬。" },
     { title: "想认识同学，可以从一个小邀请开始", type: "社交与融入", text: "一起吃饭、课后散步或约一小时自习都是低压力的开始。对方说不方便时，留出空间也很重要。" },
     { title: "有问题但不知道该不该发群里？", type: "社交与融入", text: "先想想你希望得到什么回应：经验、讨论、陪伴，还是只想说出来。把背景讲清楚，别人会更容易接住你的问题。" }
+  ],
+  resources: [
+    {
+      id: "la-big-unit",
+      course: "线性代数",
+      category: "大单元讲义",
+      title: "从内积到最小二乘：第 11–13 周大单元讲义",
+      summary: "用 5 个母公式串起内积、正交、二次型、投影与最小二乘；含大图景、模块讲解、分层练习与公式总表。",
+      tags: ["线性代数", "内积", "正交", "最小二乘", "期末复习"],
+      file: "resources/linear-algebra-big-unit-sample.pdf",
+      pages: 49,
+      samplePages: 9,
+      size: "2.8 MB",
+      source: "据第 11–13 周讲义与 Homework 10–11 整理",
+      showroom: true
+    },
+    {
+      id: "physics-ch4-examples",
+      course: "物理原理 I",
+      category: "例题详解",
+      title: "第四章：12 道例题详解（Work, Energy, Momentum & Impulse）",
+      summary: "覆盖课件例题 4-1～4-11 与引力弹弓；每题按题目原文 → 思路 → 分步解答 → 答案整理。",
+      tags: ["物理原理 I", "第四章", "例题详解", "功与能", "动量"],
+      file: "resources/physics-ch4-worked-examples.pdf",
+      pages: 9,
+      samplePages: 9,
+      size: "0.6 MB",
+      source: "据课程课件与 Principles of Physics 第 7–9 章整理",
+      showroom: true
+    },
+    {
+      id: "physics-exercises",
+      course: "物理原理 I",
+      category: "习题集",
+      title: "习题集：第三～六章（题后紧跟答案解析）",
+      summary: "牛顿力学、功与能、转动、滚动与角动量共 53 题；原题配图保留，每题后紧跟知识点、思路、计算与答案。",
+      tags: ["物理原理 I", "习题集", "牛顿力学", "转动", "角动量"],
+      file: "resources/physics-exercises-ch3-ch4-sample.pdf",
+      pages: 57,
+      samplePages: 8,
+      size: "1.2 MB",
+      source: "据《湾大物理原理 I 课件》第三～六章整理",
+      showroom: true
+    },
+    {
+      id: "physics-ch4-notes",
+      course: "物理原理 I",
+      category: "知识地图",
+      title: "第四章讲透 + 1–16 章知识点表",
+      summary: "第四章 12 个知识模块 + 题型模板 + 易错清单；附教材 1–16 章密集知识点表与课件对照。",
+      tags: ["物理原理 I", "第四章", "知识点表", "题型模板", "考前速查"],
+      file: "resources/physics-ch4-notes-sample.pdf",
+      pages: 28,
+      samplePages: 8,
+      size: "0.8 MB",
+      source: "据课程课件与 Principles of Physics 第 1–16 章整理",
+      showroom: true
+    }
   ],
   essays: [
     { id: "e1", topic: "校园观察", title: "大学里的自由，可能也需要一点主动设计", excerpt: "少了固定班级和统一节奏之后，时间变多了，但关系和学习也更需要自己搭建。也许自由不是没有结构，而是开始练习为自己选择结构。", author: "南窗", time: "今日 · 观点文章", reads: 28 },
