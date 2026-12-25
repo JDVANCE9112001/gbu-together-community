@@ -53,7 +53,7 @@
       ...p,
       id: p.id,
       section: "opinions",
-      body: p.excerpt + extraEssay[i],
+      body: p.body || p.excerpt + (extraEssay[i] || ""),
       tags: [p.topic],
       sample: true,
     })),
